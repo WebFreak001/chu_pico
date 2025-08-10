@@ -60,35 +60,39 @@
       ],
       "drc_exclusions": [
         [
-          "clearance|48841000|65494000|9a50f088-1fb5-4292-b66a-99677029f832|d2679cd5-0b13-455b-a85f-07143b99aec6",
+          "clearance|310271000|65581500|9a50f088-1fb5-4292-b66a-99677029f832|d2679cd5-0b13-455b-a85f-07143b99aec6",
           ""
         ],
         [
-          "clearance|54516000|65494000|284b34ad-78ed-41aa-92d2-6a292b5a46a0|df92adaa-ab96-4bc3-a545-22c955392e19",
+          "clearance|315946000|65581500|284b34ad-78ed-41aa-92d2-6a292b5a46a0|df92adaa-ab96-4bc3-a545-22c955392e19",
           ""
         ],
         [
-          "copper_edge_clearance|42840860|90361207|5faf8152-ef84-4270-97a9-5284083455c9|51cb2b0c-d640-4e43-9f39-0a3406f57106",
+          "copper_edge_clearance|223852692|58818867|5faf8152-ef84-4270-97a9-5284083455c9|51cb2b0c-d640-4e43-9f39-0a3406f57106",
           ""
         ],
         [
-          "copper_edge_clearance|42840867|69167307|38d183c0-c652-41c7-972a-2fdf6b22ba3c|a0d1f1c7-4eec-422e-8f30-9635d702976c",
+          "copper_edge_clearance|228039292|58818896|92a18dbf-01c8-460b-9251-b5da939768dd|4e85fcf8-ebf1-435e-b6ac-f9e24989adfa",
           ""
         ],
         [
-          "copper_edge_clearance|42840874|79764107|4330b4a9-ff4a-41e0-b444-8e1d5db3381d|57972da4-af32-40fb-8ea4-d52058136c77",
+          "copper_edge_clearance|238352692|58818867|4330b4a9-ff4a-41e0-b444-8e1d5db3381d|57972da4-af32-40fb-8ea4-d52058136c77",
           ""
         ],
         [
-          "copper_edge_clearance|42840885|86174607|92a18dbf-01c8-460b-9251-b5da939768dd|4e85fcf8-ebf1-435e-b6ac-f9e24989adfa",
+          "copper_edge_clearance|242539292|58818896|86c837a0-edb0-42c4-b210-cf81ddabcd12|9328b885-cfd4-40e7-8613-8a8970f4bf29",
           ""
         ],
         [
-          "copper_edge_clearance|42840896|64980707|8099ab97-97ba-4e66-be87-f7a0c55019b0|ec110a49-2715-4a31-b22e-84af8d903072",
+          "copper_edge_clearance|252702692|58818867|38d183c0-c652-41c7-972a-2fdf6b22ba3c|a0d1f1c7-4eec-422e-8f30-9635d702976c",
           ""
         ],
         [
-          "copper_edge_clearance|42840907|75577507|86c837a0-edb0-42c4-b210-cf81ddabcd12|9328b885-cfd4-40e7-8613-8a8970f4bf29",
+          "copper_edge_clearance|256889292|58818896|8099ab97-97ba-4e66-be87-f7a0c55019b0|ec110a49-2715-4a31-b22e-84af8d903072",
+          ""
+        ],
+        [
+          "silk_over_copper|309376000|63974000|a2b74b6c-5866-4579-983c-cfb7873695cd|00000000-0000-0000-0000-000000000000",
           ""
         ]
       ],
