@@ -22,12 +22,7 @@ static chu_cfg_t default_cfg = {
     .style = {
         .key = 0,
         .gap = 0,
-        .tof = 0,
         .level = 127,
-    },
-    .tof = {
-        .offset = 80,
-        .pitch = 20,
     },
     .sense = {
         .filter = 0x10,
@@ -43,7 +38,7 @@ static chu_cfg_t default_cfg = {
         .virtual_aic = 0,
     },
     .ir = {
-        .enabled = 0,
+        .enabled = 1,
         .base = { 3800, 3800, 3800, 3800, 3800, 3800 },
         .trigger = { 20, 20, 20, 20, 20, 20 },
     },
@@ -56,11 +51,6 @@ chu_runtime_t chu_runtime = {0};
 
 static void config_loaded()
 {
-    if ((chu_cfg->tof.offset < 40) ||
-        (chu_cfg->tof.pitch < 4) || (chu_cfg->tof.pitch > 50)) {
-        chu_cfg->tof = default_cfg.tof;
-        config_changed();
-    }
     if ((chu_cfg->sense.filter & 0x07) > 7) {
         chu_cfg->sense.filter = default_cfg.sense.filter;
         config_changed();

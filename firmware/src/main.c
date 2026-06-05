@@ -150,13 +150,6 @@ static void run_lights()
     uint64_t now = time_us_64();
 
     if (now - last_hid_time >= 1000000) {
-        const uint32_t colors[] = {0x000000, 0x0000ff, 0xff0000, 0xffff00,
-                                0x00ff00, 0x00ffff, 0xffffff};
-        for (int i = 0; i < air_tof_num(); i++) {
-            int d = air_tof_value(i);
-            rgb_set_color(31 + i, colors[d]);
-        }
-
         for (int i = 0; i < 15; i++) {
             uint32_t color = rgb32_from_hsv(i * 573 / 15, 255, 16);
             rgb_gap_color(i, color);
@@ -317,8 +310,8 @@ void init()
     aime_virtual_aic(chu_cfg->aime.virtual_aic);
     aime_sub_mode(chu_cfg->aime.mode);
 
-    cli_init("chu_pico>", "\n   << Chu Pico Controller >>\n"
-                            " https://github.com/whowechina\n\n");
+    cli_init("chu_pico>", "\n     << Chu Pico Large Controller >>\n"
+                            " https://github.com/WebFreak001/chu_pico\n\n");
     
     commands_init();
 }

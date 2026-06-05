@@ -20,13 +20,8 @@ typedef struct __attribute__((packed)) {
     struct {
         uint8_t key;
         uint8_t gap;
-        uint8_t tof;
         uint8_t level;
     } style;
-    struct {
-        uint8_t offset;
-        uint8_t pitch;
-    } tof;
     struct {
         uint8_t filter; // FFI[6..7], SFI[4..5], ESI[0..3]
         int8_t global;

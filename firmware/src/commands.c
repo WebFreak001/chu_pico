@@ -33,15 +33,9 @@ static void disp_colors()
 static void disp_style()
 {
     printf("[Style]\n");
-    printf("  Key: %d, Gap: %d, ToF: %d, Level: %d\n",
+    printf("  Key: %d, Gap: %d, Level: %d\n",
            chu_cfg->style.key, chu_cfg->style.gap,
-           chu_cfg->style.tof, chu_cfg->style.level);
-}
-
-static void disp_tof()
-{
-    printf("[ToF]\n");
-    printf("  Offset: %d, Pitch: %d\n", chu_cfg->tof.offset, chu_cfg->tof.pitch);
+           chu_cfg->style.level);
 }
 
 static void disp_ir()
@@ -105,7 +99,7 @@ static void disp_tweak()
 
 void handle_display(int argc, char *argv[])
 {
-    const char *usage = "Usage: display [colors|style|tof|ir|sense|hid|aime|tweak]\n";
+    const char *usage = "Usage: display [colors|style|ir|sense|hid|aime|tweak]\n";
     if (argc > 1) {
         printf(usage);
         return;
@@ -114,7 +108,6 @@ void handle_display(int argc, char *argv[])
     if (argc == 0) {
         disp_colors();
         disp_style();
-        disp_tof();
         disp_ir();
         disp_sense();
         disp_hid();
@@ -123,7 +116,7 @@ void handle_display(int argc, char *argv[])
         return;
     }
 
-    const char *choices[] = {"colors", "style", "tof", "ir", "sense", "hid", "aime", "tweak"};
+    const char *choices[] = {"colors", "style", "ir", "sense", "hid", "aime", "tweak"};
     switch (cli_match_prefix(choices, count_of(choices), argv[0])) {
         case 0:
             disp_colors();
@@ -132,21 +125,18 @@ void handle_display(int argc, char *argv[])
             disp_style();
             break;
         case 2:
-            disp_tof();
-            break;
-        case 3:
             disp_ir();
             break;
-        case 4:
+        case 3:
             disp_sense();
             break;
-        case 5:
+        case 4:
             disp_hid();
             break;
-        case 6:
+        case 5:
             disp_aime();
             break;
-        case 7:
+        case 6:
             disp_tweak();
             break;
         default:
@@ -215,46 +205,6 @@ static void handle_hid(int argc, char *argv[])
     chu_cfg->hid.nkro = ((match == 1) || (match == 2)) ? 1 : 0;
     config_changed();
     disp_hid();
-}
-
-static void handle_tof(int argc, char *argv[])
-{
-    const char *usage = "Usage: tof <offset> [pitch]\n"
-                        "  offset: 40..255\n"
-                        "  pitch: 4..50\n";
-    if (argc > 2) {
-        printf(usage);
-        return;
-    }
-
-    if (argc == 0) {
-        printf("TOF: ");
-        for (int i = air_tof_num(); i > 0; i--) {
-            printf(" %4d", air_tof_raw(i - 1) / 10);
-        }
-        printf("\n");
-        return;
-    }
-
-    int offset = chu_cfg->tof.offset;
-    int pitch = chu_cfg->tof.pitch;
-    if (argc >= 1) {
-        offset = cli_extract_non_neg_int(argv[0], 0);
-    }
-    if (argc == 2) {
-        pitch = cli_extract_non_neg_int(argv[1], 0);
-    }
-
-    if ((offset < 40) || (offset > 255) || (pitch < 4) || (pitch > 50)) {
-        printf(usage);
-        return;
-    }
-
-    chu_cfg->tof.offset = offset;
-    chu_cfg->tof.pitch = pitch;
-
-    config_changed();
-    disp_tof();
 }
 
 static void air_diagnostic()
@@ -597,7 +547,6 @@ void commands_init()
     cli_register("level", handle_level, "Set LED brightness level.");
     cli_register("stat", handle_stat, "Display or reset statistics.");
     cli_register("hid", handle_hid, "Set HID mode.");
-    cli_register("tof", handle_tof, "Set ToF config.");
     cli_register("ir", handle_ir, "Set IR config.");
     cli_register("filter", handle_filter, "Set pre-filter config.");
     cli_register("sense", handle_sense, "Set sensitivity config.");

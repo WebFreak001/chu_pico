@@ -57,65 +57,78 @@
 #define MPR121_AUTOCONFIG_TARGET_REG 0x7F
 #define MPR121_SOFT_RESET_REG 0x80
 
-static void write_reg(uint8_t addr, uint8_t reg, uint8_t val)
+static int write_reg(uint8_t addr, uint8_t reg, uint8_t val)
 {
     uint8_t buf[] = {reg, val};
-    i2c_write_blocking_until(I2C_PORT, addr, buf, 2, false,
+    return i2c_write_blocking_until(I2C_PORT, addr, buf, 2, false,
                              time_us_64() + IO_TIMEOUT_US);
 }
 
 static uint8_t read_reg(uint8_t addr, uint8_t reg)
 {
     uint8_t value;
-    i2c_write_blocking_until(I2C_PORT, addr, &reg, 1, true,
+    int status = i2c_write_blocking_until(I2C_PORT, addr, &reg, 1, true,
                              time_us_64() + IO_TIMEOUT_US);
-    i2c_read_blocking_until(I2C_PORT, addr, &value, 1, false,
+    if (status < 0)
+        return (uint8_t)status;
+
+    status = i2c_read_blocking_until(I2C_PORT, addr, &value, 1, false,
                             time_us_64() + IO_TIMEOUT_US);
+    if (status < 0)
+        return (uint8_t)status;
+
     return value;
 }
 
+static void exception_handler(int line_no, int error) {
+    static int exceptions = 0;
+
+    exceptions += line_no + error;
+}
+
+#define CHECKED(x) { int __error = (x); if (__error < 0) { exception_handler(__LINE__, __error); } }
 bool mpr121_init(uint8_t i2c_addr)
 {
-    write_reg(i2c_addr, 0x80, 0x63); // Soft reset MPR121 if not reset correctly 
+    CHECKED(write_reg(i2c_addr, 0x80, 0x63)); // Soft reset MPR121 if not reset correctly 
 
     //touch pad baseline filter 
     //rising: baseline quick rising 
-    write_reg(i2c_addr, 0x2B, 1); // Max half delta Rising 
-    write_reg(i2c_addr, 0x2C, 1); // Noise half delta Rising 
-    write_reg(i2c_addr, 0x2D, 1); // Noise count limit Rising 
-    write_reg(i2c_addr, 0x2E, 1); // Delay limit Rising
+    CHECKED(write_reg(i2c_addr, 0x2B, 1)); // Max half delta Rising 
+    CHECKED(write_reg(i2c_addr, 0x2C, 1)); // Noise half delta Rising 
+    CHECKED(write_reg(i2c_addr, 0x2D, 1)); // Noise count limit Rising 
+    CHECKED(write_reg(i2c_addr, 0x2E, 1)); // Delay limit Rising
 
     //falling: baseline slow falling 
-    write_reg(i2c_addr, 0x2F, 1); // Max half delta Falling 
-    write_reg(i2c_addr, 0x30, 1); // Noise half delta Falling 
-    write_reg(i2c_addr, 0x31, 6); // Noise count limit Falling 
-    write_reg(i2c_addr, 0x32, 12); // Delay limit Falling
+    CHECKED(write_reg(i2c_addr, 0x2F, 1)); // Max half delta Falling 
+    CHECKED(write_reg(i2c_addr, 0x30, 1)); // Noise half delta Falling 
+    CHECKED(write_reg(i2c_addr, 0x31, 6)); // Noise count limit Falling 
+    CHECKED(write_reg(i2c_addr, 0x32, 12)); // Delay limit Falling
 
     //touched: baseline very slow falling
-    write_reg(i2c_addr, 0x33, 1); // Noise half delta Touched 
-    write_reg(i2c_addr, 0x34, 8); // Noise count Touched 
-    write_reg(i2c_addr, 0x35, 30); // Delay limit Touched 
+    CHECKED(write_reg(i2c_addr, 0x33, 1)); // Noise half delta Touched 
+    CHECKED(write_reg(i2c_addr, 0x34, 8)); // Noise count Touched 
+    CHECKED(write_reg(i2c_addr, 0x35, 30)); // Delay limit Touched 
 
     //Touch pad threshold 
-    for (int i = 0; i < 12; i++) {
-        write_reg(i2c_addr, 0x41 + i * 2, TOUCH_THRESHOLD_BASE);
-        write_reg(i2c_addr, 0x42 + i * 2, RELEASE_THRESHOLD_BASE);
+    for (int i = 0; i < 8; i++) {
+        CHECKED(write_reg(i2c_addr, 0x41 + i * 2, TOUCH_THRESHOLD_BASE));
+        CHECKED(write_reg(i2c_addr, 0x42 + i * 2, RELEASE_THRESHOLD_BASE));
     }
 
     //touch and release debounce 
-    write_reg(i2c_addr, 0x5B, 0x00);
+    CHECKED(write_reg(i2c_addr, 0x5B, 0x00));
 
     //AFE and filter configuration 
-    write_reg(i2c_addr, 0x5C, 0b00010000); // AFES=6 samples, same as AFES in 0x7B, Global CDC=16uA 
-    write_reg(i2c_addr, 0x5D, 0b00101000); // CT=0.5us, TDS=4samples, TDI=16ms 
-    write_reg(i2c_addr, 0x5E, 0x80); // Set baseline calibration enabled, baseline loading 5MSB 
+    CHECKED(write_reg(i2c_addr, 0x5C, 0b00010000)); // AFES=6 samples, same as AFES in 0x7B, Global CDC=16uA 
+    CHECKED(write_reg(i2c_addr, 0x5D, 0b00101000)); // CT=0.5us, TDS=4samples, TDI=16ms 
+    CHECKED(write_reg(i2c_addr, 0x5E, 0x80)); // Set baseline calibration enabled, baseline loading 5MSB 
 
     //Auto Configuration 
-    write_reg(i2c_addr, 0x7B, 0b00001011); // AFES=6 samples, same as AFES in 0x5C 
+    CHECKED(write_reg(i2c_addr, 0x7B, 0b00001011)); // AFES=6 samples, same as AFES in 0x5C 
     // retry=2b00, no retry, 
     // BVA=2b10, load 5MSB after AC, 
     // ARE/ACE=2b11, auto configuration enabled 
-    //write_reg(i2c_addr, 0x7C,0x80); // Skip charge time search, use setting in 0x5D, 
+    //CHECKED(write_reg(i2c_addr, 0x7C,0x80)); // Skip charge time search, use setting in 0x5D, 
     // OOR, AR, AC IE disabled 
     // Not used. Possible Proximity CDC shall over 63uA 
     // if only use 0.5uS CDT, the TGL for proximity cannot meet 
@@ -123,15 +136,15 @@ bool mpr121_init(uint8_t i2c_addr)
     // (Auto configure result) alone. 
 
     // I want to max out sensitivity, I don't care linearity
-    const uint8_t usl = (3.3 - 0.1) / 3.3 * 256;
-    write_reg(i2c_addr, 0x7D, usl),  
-    write_reg(i2c_addr, 0x7E, usl * 0.65),
-    write_reg(i2c_addr, 0x7F, usl * 0.9);
+    const uint8_t usl = (3.3 - 0.7) / 3.3 * 256;
+    CHECKED(write_reg(i2c_addr, 0x7D, usl));
+    CHECKED(write_reg(i2c_addr, 0x7E, usl * 0.65));
+    CHECKED(write_reg(i2c_addr, 0x7F, usl * 0.9));
 
-    write_reg(i2c_addr, 0x5E, 0x8C); // Run 12 touch, load 5MSB to baseline 
+    CHECKED(write_reg(i2c_addr, 0x5E, 0x88)); // Run 8 touch, load 5MSB to baseline 
 
     uint8_t check = read_reg(i2c_addr, 0x5E);
-    return (check == 0x8C);
+    return (check == 0x88);
 }
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
@@ -192,10 +205,10 @@ void mpr121_filter(uint8_t addr, uint8_t ffi, uint8_t sfi, uint8_t esi)
     mpr121_resume(addr, ecr);
 }
 
-void mpr121_sense(uint8_t addr, int8_t sense, int8_t *sense_keys, int num)
+void mpr121_sense(uint8_t addr, int8_t sense, int8_t *sense_keys)
 {
     uint8_t ecr = mpr121_stop(addr);
-    for (int i = 0; (i < num) && (i < 12); i++) {
+    for (int i = 0; i < 8; i++) {
         int8_t delta = sense + sense_keys[i];
         write_reg(addr, MPR121_TOUCH_THRESHOLD_REG + i * 2,
                         TOUCH_THRESHOLD_BASE - delta);
