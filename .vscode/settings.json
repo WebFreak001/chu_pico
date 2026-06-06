@@ -5,5 +5,9 @@
         "pn532.h": "c",
         "cli.h": "c",
         "vl53l0x.h": "c"
-    }
+    },
+    "cmake.configureSettings": {
+        "PICO_SDK_PATH": "/home/webfreak/.pico-sdk/sdk/2.1.1"
+    },
+    "cmake.sourceDirectory": "/home/webfreak/dev/chu_pico/firmware"
 }
